@@ -1,0 +1,27 @@
+# secrets
+.env
+*.pem
+*.p8
+credentials*
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# dbt
+target/
+dbt_packages/
+logs/
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+.terraform.lock.hcl.bak
+# airflow
+airflow-logs/
+# misc
+.DS_Store
+Thumbs.db
