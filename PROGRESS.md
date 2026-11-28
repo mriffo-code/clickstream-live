@@ -3,12 +3,16 @@
 | Task | Status | Date | Notes |
 |---|---|---|---|
 | P0-T2 Scaffold | done | 2026-11-28 | Skeleton, .gitattributes (LF), .env.example, pre-commit, Makefile, CI. Pushed to GitHub. |
-| P2-T1 Compose + LocalStack | built, verify pending | 2026-11-28 | localstack (profile `local`), producer, dashboard, `tests` (profile `test`). |
-| P2-T2 Terraform | built, verify pending | 2026-11-28 | Kinesis 1 shard PROVISIONED, 2 DynamoDB tables, DLQ bucket, least-privilege role, Lambda + ESM. |
-| P2-T3 Producer | built, verify pending | 2026-11-28 | 20 ev/s, 2% bad (one required field dropped), retries failed records, logs counts only. |
-| P2-T4 Lambda + DQ gate | built, verify pending | 2026-11-28 | validate → ADD aggregates; invalid → `dlq/dt=…/<request_id>.json`; partial batch failures. |
-| P2-T5 Streamlit | built, verify pending | 2026-11-28 | batch_get_item for metrics (no Scan), 5 s fragment, KPIs, revenue line, funnel, top-10, DLQ counter. GIF pending (Mauricio). |
-| P2-T6 Real AWS demo | waiting for approval | | Ask Mauricio before `make deploy`. |
+| P2-T1 Compose + LocalStack | done | 2026-11-28 | localstack, producer, dashboard all running. |
+| P2-T2 Terraform | done | 2026-11-28 | `make deploy-local`: 10 resources added; `list-streams` → clickstream; ESM Enabled, batch 100, window 5 s, bisect, ReportBatchItemFailures. Locked: aws 6.74.0, archive 2.8.1. |
+| P2-T3 Producer | done | 2026-11-28 | get-records read 1000 records from the shard. |
+| P2-T4 Lambda + DQ gate | done | 2026-11-28 | 20 tests pass (moto). After 2 min: metrics_minute 22 items, dlq/ 217 files. |
+| P2-T5 Streamlit | done (GIF pending) | 2026-11-28 | localhost:8501 HTTP 200, health ok. `delivery/demo.gif` to be recorded by Mauricio. |
+| P2-T6 Real AWS demo | blocked (account policy) | 2026-11-28 | Approved by Mauricio. AWS Free-plan SCP explicitly denies Kinesis (`AddTagsToStream`, even `ListStreams`). Run 1 (17:36–17:37): apply created 6 resources, failed on the stream; `finally` destroyed all 6, nothing left, $0. Run 2: pre-flight detects the deny and skips deploy; demo recorded on LocalStack: 216 invocations, 20,805 processed, 475 quarantined (2.2%), 0 failed, latency p50 5.9 s / p95 6.3 s. Removed `default_tags`. Real-AWS path kept: `docker-compose.aws.yml` + boto3 1.42.21 / `botocore[crt]` for `aws login`. |
+| P2-T7 README + CI | done | 2026-11-28 | README (pitch, Mermaid, run in 3 commands, DQ, demo numbers, cost, real-AWS story, Streamlit vs Power BI, at scale). CI: ruff, pytest (moto), `terraform validate`, gitleaks. |
+| P3-T1 BI vs app note | done | 2026-11-28 | `docs/BI_VS_APP.md`: 8-row comparison, 90-second script (Salesland source-of-truth story), 4 Q&As. |
+| P3-T2 LinkedIn posts | drafted | 2026-11-28 | `docs/LINKEDIN_POSTS.md` with real numbers from both repos. Mauricio publishes them himself. Link from chile-fx-medallion README still to add (no folder access). |
+| P3-T3 Final checklist | in progress | 2026-11-28 | AWS: no stream/Lambda left. gitleaks history scan of both repos run by the commit runner. GIF via `.agent/gif.ps1` (headless capture with real-time wait). Pending (Mauricio): pin repos, LinkedIn Featured, confirm Snowflake `WH_XS` suspended. |
 
 ## Decisions
 - Region **us-east-2**. Develop against LocalStack; real AWS only for the demo, then `make destroy`.
@@ -18,4 +22,6 @@
 - **Lambda stops at the first failed record.** With `ReportBatchItemFailures`, Kinesis retries from the lowest failed sequence number, so processing records after it would double-count them on retry. Validation runs first (pure), the DLQ write happens before any DynamoDB update, and a DLQ failure fails the whole batch (bisect) before anything is counted.
 - **DLQ counter on the dashboard** lists `dlq/dt=<today|yesterday>/` and caches per-key line counts (objects are immutable), so each object is read once.
 - **Tests and lint run in Docker** (`make test`, `make lint`) with `requirements-dev.txt`; CI uses the same file.
+- **Runner:** `.agent/p2_local.ps1` runs every Verify step and commits only when all pass; the agent reads `.agent/logs/p2_local.log` directly (no manual confirmation needed).
+- **Headless screenshots:** Chromium `--virtual-time-budget` freezes Streamlit's websocket (only the loading skeleton renders); `gif.ps1` uses a real-time `--timeout` instead.
 - **Known limit (interview material):** ADD-based aggregates are at-least-once; a Lambda retry after a partial write can double-count. At scale: idempotency keys (event_id conditional writes) or Flink/KDA with exactly-once state.

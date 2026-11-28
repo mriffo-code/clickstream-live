@@ -1,0 +1,32 @@
+# Real-AWS override (P2-T6): docker compose -f docker-compose.yml -f docker-compose.aws.yml up -d producer dashboard
+# Credentials come from your `aws login` session (default profile) - no keys in env or files.
+# ~/.aws is read-only except login/, which boto3 must write to when it refreshes the session token.
+x-aws-real: &aws-real
+  HOME: /home/app
+  AWS_REGION: us-east-2
+  AWS_DEFAULT_REGION: us-east-2
+  STREAM_NAME: ${STREAM_NAME:-clickstream}
+  METRICS_TABLE: ${METRICS_TABLE:-metrics_minute}
+  PRODUCTS_TABLE: ${PRODUCTS_TABLE:-product_counts}
+  DLQ_BUCKET: ${AWS_DLQ_BUCKET:?set AWS_DLQ_BUCKET=clickstream-dlq-<account id>}
+
+x-aws-volumes: &aws-volumes
+  - ${USERPROFILE:-~}/.aws:/home/app/.aws:ro
+  - ${USERPROFILE:-~}/.aws/login:/home/app/.aws/login
+
+services:
+  producer:
+    environment: !override
+      <<: *aws-real
+      EVENTS_PER_SEC: ${EVENTS_PER_SEC:-20}
+      BAD_EVENT_RATE: ${BAD_EVENT_RATE:-0.02}
+    volumes: *aws-volumes
+    user: root
+    depends_on: !reset []
+
+  dashboard:
+    environment: !override
+      <<: *aws-real
+    volumes: *aws-volumes
+    user: root
+    depends_on: !reset []

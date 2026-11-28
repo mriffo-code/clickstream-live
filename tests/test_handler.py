@@ -132,3 +132,12 @@ def test_dlq_failure_raises_before_counting(aws: dict[str, Any], monkeypatch: py
     with pytest.raises(Exception):  # noqa: B017 - any S3 error must fail the whole batch
         handler.lambda_handler({"Records": [rec(VALID, "1"), rec({**VALID, "price_clp": 0}, "2")]}, CTX)
     assert "Item" not in aws["ddb"].Table("metrics_minute").get_item(Key={"pk": "minute#2026-11-28T19:30"})
+
+
+def test_max_lag_ms() -> None:
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 11, 28, 19, 30, 15, tzinfo=UTC)
+    events = [VALID, {**VALID, "ts": "2026-11-28T19:30:14.000+00:00"}, {**VALID, "ts": "garbage"}]
+    assert handler.max_lag_ms(events, now) == 2655
+    assert handler.max_lag_ms([], now) is None

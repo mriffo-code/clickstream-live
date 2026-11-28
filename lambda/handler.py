@@ -91,6 +91,19 @@ def quarantine(bad: list[dict[str, Any]], request_id: str, now: datetime) -> str
     return key
 
 
+def max_lag_ms(events: list[dict[str, Any]], now: datetime) -> int | None:
+    """End-to-end latency: now minus the oldest producer timestamp in the batch."""
+    stamps = []
+    for e in events:
+        try:
+            stamps.append(datetime.fromisoformat(e["ts"]))
+        except (ValueError, TypeError):
+            continue
+    if not stamps:
+        return None
+    return int((now - min(stamps)).total_seconds() * 1000)
+
+
 def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, list[dict[str, str]]]:
     now = datetime.now(UTC)
     now_epoch = int(time.time())
@@ -127,5 +140,7 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, list[dict[s
             failures.append({"itemIdentifier": seq})
             break
 
-    logger.info(json.dumps({"processed": processed, "quarantined": len(bad), "failed": len(failures)}))
+    summary = {"processed": processed, "quarantined": len(bad), "failed": len(failures)}
+    summary["max_lag_ms"] = max_lag_ms([p for _, p in valid], datetime.now(UTC))
+    logger.info(json.dumps(summary))
     return {"batchItemFailures": failures}

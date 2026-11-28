@@ -36,7 +36,5 @@ provider "aws" {
     }
   }
 
-  default_tags {
-    tags = { project = "clickstream-live" }
-  }
+  # No default_tags: the AWS Free-plan SCP denies kinesis:AddTagsToStream, so a tagged stream can't be created.
 }
