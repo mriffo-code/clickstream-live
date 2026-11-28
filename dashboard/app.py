@@ -46,7 +46,7 @@ def live() -> None:
             alt.Chart(window)
             .mark_line(point=True)
             .encode(
-                x=alt.X("minute:T", title=None),
+                x=alt.X("minute:T", title=None, axis=alt.Axis(format="%H:%M")),
                 y=alt.Y("revenue_clp:Q", title="CLP", scale=alt.Scale(zero=True)),
                 tooltip=[alt.Tooltip("minute:T", format="%H:%M"), alt.Tooltip("revenue_clp:Q", format=",.0f")],
             )

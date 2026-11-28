@@ -7,12 +7,12 @@
 | P2-T2 Terraform | done | 2026-11-28 | `make deploy-local`: 10 resources added; `list-streams` → clickstream; ESM Enabled, batch 100, window 5 s, bisect, ReportBatchItemFailures. Locked: aws 6.74.0, archive 2.8.1. |
 | P2-T3 Producer | done | 2026-11-28 | get-records read 1000 records from the shard. |
 | P2-T4 Lambda + DQ gate | done | 2026-11-28 | 20 tests pass (moto). After 2 min: metrics_minute 22 items, dlq/ 217 files. |
-| P2-T5 Streamlit | done (GIF pending) | 2026-11-28 | localhost:8501 HTTP 200, health ok. `delivery/demo.gif` to be recorded by Mauricio. |
+| P2-T5 Streamlit | done | 2026-11-28 | localhost:8501 HTTP 200. `delivery/demo.gif` (20 frames, 361 KB) + `delivery/dashboard.png` captured by `.agent/gif.ps1` with Playwright on the compose network (waits for rendered KPIs). Commit f7febf6. |
 | P2-T6 Real AWS demo | blocked (account policy) | 2026-11-28 | Approved by Mauricio. AWS Free-plan SCP explicitly denies Kinesis (`AddTagsToStream`, even `ListStreams`). Run 1 (17:36–17:37): apply created 6 resources, failed on the stream; `finally` destroyed all 6, nothing left, $0. Run 2: pre-flight detects the deny and skips deploy; demo recorded on LocalStack: 216 invocations, 20,805 processed, 475 quarantined (2.2%), 0 failed, latency p50 5.9 s / p95 6.3 s. Removed `default_tags`. Real-AWS path kept: `docker-compose.aws.yml` + boto3 1.42.21 / `botocore[crt]` for `aws login`. |
 | P2-T7 README + CI | done | 2026-11-28 | README (pitch, Mermaid, run in 3 commands, DQ, demo numbers, cost, real-AWS story, Streamlit vs Power BI, at scale). CI: ruff, pytest (moto), `terraform validate`, gitleaks. |
 | P3-T1 BI vs app note | done | 2026-11-28 | `docs/BI_VS_APP.md`: 8-row comparison, 90-second script (Salesland source-of-truth story), 4 Q&As. |
 | P3-T2 LinkedIn posts | drafted | 2026-11-28 | `docs/LINKEDIN_POSTS.md` with real numbers from both repos. Mauricio publishes them himself. Link from chile-fx-medallion README still to add (no folder access). |
-| P3-T3 Final checklist | in progress | 2026-11-28 | AWS: no stream/Lambda left. gitleaks history scan of both repos run by the commit runner. GIF via `.agent/gif.ps1` (headless capture with real-time wait). Pending (Mauricio): pin repos, LinkedIn Featured, confirm Snowflake `WH_XS` suspended. |
+| P3-T3 Final checklist | in progress | 2026-11-28 | AWS: no stream/Lambda left. gitleaks history scan of both repos run by the commit runner. GIF done (f7febf6). Pending (Mauricio): pin repos, LinkedIn Featured, confirm Snowflake `WH_XS` suspended. |
 
 ## Decisions
 - Region **us-east-2**. Develop against LocalStack; real AWS only for the demo, then `make destroy`.
