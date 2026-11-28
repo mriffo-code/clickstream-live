@@ -6,6 +6,8 @@ per-minute aggregates in **DynamoDB** with atomic counters, bad events are **qua
 and a **Streamlit** dashboard refreshes every 5 seconds. Everything is Terraform, runs locally on LocalStack
 for $0, and targets real AWS with the same code (only `AWS_ENDPOINT_URL` changes). Measured end to end: **~5.9 s median (6.3 s p95)** from event creation to the DynamoDB counter, most of it the deliberate 5-second batching window.
 
+![Live dashboard on LocalStack](delivery/demo.gif)
+
 ## Architecture
 
 ```mermaid
