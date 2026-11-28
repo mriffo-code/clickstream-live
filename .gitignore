@@ -20,6 +20,9 @@ logs/
 *.tfvars
 !example.tfvars
 .terraform.lock.hcl.bak
+infra/build/
+# agent runner scripts and logs (local only)
+.agent/
 # airflow
 airflow-logs/
 # misc

@@ -1,0 +1,67 @@
+name: clickstream-live
+
+x-aws-env: &aws-env
+  AWS_REGION: ${AWS_REGION:-us-east-2}
+  AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-2}
+  # Blank AWS_ENDPOINT_URL = real AWS. LocalStack accepts any key, so these defaults are not secrets.
+  AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL:-}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+  STREAM_NAME: ${STREAM_NAME:-clickstream}
+  METRICS_TABLE: ${METRICS_TABLE:-metrics_minute}
+  PRODUCTS_TABLE: ${PRODUCTS_TABLE:-product_counts}
+  DLQ_BUCKET: ${DLQ_BUCKET:-clickstream-dlq-000000000000} # empty in .env -> LocalStack default
+
+services:
+  localstack:
+    # 4.14 is the last Community tag that starts without a LocalStack account/auth token
+    # (newer tags require LOCALSTACK_AUTH_TOKEN since 2026-03-23). See PROGRESS.md.
+    image: localstack/localstack:4.14
+    profiles: ["local"]
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      SERVICES: kinesis,lambda,dynamodb,s3,iam,logs,sts
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-2}
+      LAMBDA_DOCKER_NETWORK: clickstream-live_default
+      KINESIS_LATENCY: "0"
+    volumes:
+      # Lambda functions run as sibling containers, so LocalStack needs the Docker socket.
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  producer:
+    build: ./producer
+    environment:
+      <<: *aws-env
+      EVENTS_PER_SEC: ${EVENTS_PER_SEC:-20}
+      BAD_EVENT_RATE: ${BAD_EVENT_RATE:-0.02}
+    depends_on:
+      localstack:
+        condition: service_healthy
+        required: false # real-AWS runs have no localstack service
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    environment: *aws-env
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      localstack:
+        condition: service_healthy
+        required: false
+    restart: unless-stopped
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    profiles: ["test"]
+    volumes:
+      - .:/app
+    working_dir: /app
