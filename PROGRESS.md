@@ -13,6 +13,7 @@
 | P3-T1 BI vs app note | done | 2026-11-28 | `docs/BI_VS_APP.md`: 8-row comparison, 90-second script (Salesland source-of-truth story), 4 Q&As. |
 | P3-T2 LinkedIn posts | drafted | 2026-11-28 | `docs/LINKEDIN_POSTS.md` with real numbers from both repos. Mauricio publishes them himself. Link from chile-fx-medallion README still to add (no folder access). |
 | P3-T3 Final checklist | in progress | 2026-11-28 | AWS: no stream/Lambda left. gitleaks history scan of both repos run by the commit runner. GIF done (f7febf6). Pending (Mauricio): pin repos, LinkedIn Featured, confirm Snowflake `WH_XS` suspended. |
+| P2-T8 Dashboard visual refresh | done | 2026-12-16 | `dashboard/charts.py` holds the Altair builders + dark theme (`.streamlit/config.toml`): KPI cards, area line with hover crosshair, horizontal funnel labelled with count and share of views, top-10 bars with end labels. Units chart uses integer ticks (`integer_ticks`), `,d` labels and tooltips, so no decimals. Same 5 s refresh; dashboard still presentation-only. `delivery/demo.gif` + `dashboard.png` re-recorded in dark mode from the full LocalStack pipeline. 26 tests pass, ruff clean. No "ui ux pro max" skill was available, so modern dataviz practice (CVD-validated dark-mode accent, recessive grid, direct labels) was applied instead. |
 
 ## Decisions
 - Region **us-east-2**. Develop against LocalStack; real AWS only for the demo, then `make destroy`.

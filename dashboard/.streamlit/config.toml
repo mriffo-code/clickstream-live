@@ -1,0 +1,11 @@
+# Dark theme shared with charts.py (same surface, text and accent tokens).
+[theme]
+base = "dark"
+primaryColor = "#338ced"
+backgroundColor = "#141414"
+secondaryBackgroundColor = "#1f1f1f"
+textColor = "#efefef"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"

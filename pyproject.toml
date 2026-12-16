@@ -11,4 +11,4 @@ extend-exclude = ["infra/build"]
 select = ["E", "F", "I", "B", "UP", "N", "BLE"]
 
 [tool.ruff.lint.isort]
-known-local-folder = ["conftest", "data"]
+known-local-folder = ["charts", "conftest", "data"]
